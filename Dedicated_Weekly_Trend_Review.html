@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dedicated LLC — Weekly Trend Review</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#f0f2f5;color:#1a1d27;font-size:13px;min-height:100vh}
+
+.topbar{background:#fff;border-bottom:2px solid #e5e7eb;padding:0 24px;height:54px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:200;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.t-logo{font-size:19px;font-weight:900;color:#1d4ed8;letter-spacing:-.5px}
+.t-name{font-size:13px;font-weight:700;color:#374151}
+.t-tag{font-size:11px;font-weight:700;background:#dbeafe;color:#1d4ed8;padding:3px 10px;border-radius:20px}
+.t-gap{flex:1}
+.t-btn{background:#1d4ed8;color:#fff;border:none;padding:7px 16px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}
+.t-btn:hover{background:#1e40af}
+.t-status{font-size:11px;color:#6b7280;background:#f3f4f6;padding:4px 12px;border-radius:20px;white-space:nowrap}
+
+.page{padding:18px 24px;display:flex;flex-direction:column;gap:14px;max-width:1800px;margin:0 auto}
+
+.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:70vh;gap:10px;color:#9ca3af;text-align:center}
+.empty-icon{font-size:60px}
+.empty-title{font-size:20px;font-weight:800;color:#6b7280}
+.empty-sub{font-size:13px;line-height:1.7;max-width:440px}
+.drop-zone-big{border:2px dashed #d1d5db;border-radius:16px;padding:36px 60px;text-align:center;cursor:pointer;transition:all .15s;margin-top:14px;background:#fff}
+.drop-zone-big:hover,.drop-zone-big.drag-over{border-color:#2563eb;background:#eff6ff}
+
+.card{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:16px 18px;box-shadow:0 1px 4px rgba(0,0,0,.04)}
+.sec-hdr{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:#9ca3af;margin-bottom:10px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+
+/* KPI row */
+.kpi-row{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+.kpi{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:14px 16px;border-left:4px solid transparent}
+.kpi-val{font-size:24px;font-weight:900;line-height:1;margin-bottom:2px}
+.kpi-lbl{font-size:11px;color:#6b7280;font-weight:600}
+.kpi-sub{font-size:10px;color:#9ca3af;margin-top:3px}
+.kpi.blue{border-left-color:#2563eb}.kpi.blue .kpi-val{color:#2563eb}
+.kpi.green{border-left-color:#16a34a}.kpi.green .kpi-val{color:#16a34a}
+.kpi.sky{border-left-color:#0891b2}.kpi.sky .kpi-val{color:#0891b2}
+.kpi.amber{border-left-color:#d97706}.kpi.amber .kpi-val{color:#d97706}
+.kpi.red{border-left-color:#dc2626}.kpi.red .kpi-val{color:#dc2626}
+.kpi.gray{border-left-color:#6b7280}.kpi.gray .kpi-val{color:#374151}
+
+/* Tier colors */
+.tier-1{background:#dbeafe!important;color:#1e40af;font-weight:700}
+.tier-2{background:#dcfce7!important;color:#15803d;font-weight:700}
+.tier-3{background:#fef9c3!important;color:#854d0e;font-weight:700}
+.tier-4{background:#ffedd5!important;color:#c2410c;font-weight:700}
+.tier-5{background:#fee2e2!important;color:#dc2626;font-weight:700}
+.tier-na{color:#9ca3af}
+
+/* Roster table */
+.roster-wrap{background:#fff;border:1px solid #e5e7eb;border-radius:12px;box-shadow:0 1px 4px rgba(0,0,0,.04);overflow:hidden}
+.roster-hdr{padding:12px 18px;border-bottom:1px solid #f3f4f6;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.roster-title{font-size:13px;font-weight:800;color:#111}
+.roster-scroll{overflow-x:auto}
+.roster-scroll::-webkit-scrollbar{height:4px}
+.roster-scroll::-webkit-scrollbar-thumb{background:#e5e7eb;border-radius:2px}
+table.rtbl{border-collapse:collapse;min-width:100%}
+table.rtbl thead th{position:sticky;top:0;background:#f9fafb;padding:7px 10px;text-align:center;font-size:10px;color:#6b7280;font-weight:700;border-bottom:1px solid #e5e7eb;white-space:nowrap}
+table.rtbl thead th.name-col{text-align:left;min-width:160px;position:sticky;left:0;z-index:2;background:#f9fafb}
+table.rtbl tbody tr{border-bottom:1px solid #f3f4f6}
+table.rtbl tbody tr:hover td{background-color:rgba(37,99,235,.04)!important}
+table.rtbl tbody td{padding:6px 10px;font-size:12px;text-align:center;white-space:nowrap;min-width:76px}
+table.rtbl tbody td.name-col{text-align:left;font-weight:700;color:#1d4ed8;cursor:pointer;text-decoration:underline dotted;position:sticky;left:0;background:#fff;z-index:1}
+table.rtbl tbody td.name-col:hover{color:#1e40af}
+table.rtbl tbody td.cell-missing{color:#d1d5db;font-weight:400}
+table.rtbl tbody td.cell-low{opacity:.6;font-style:italic}
+table.rtbl tbody td.trend-col{font-size:13px;font-weight:800;min-width:60px}
+.trend-up{color:#16a34a}.trend-dn{color:#dc2626}.trend-flat{color:#9ca3af}
+.tier-legend{display:flex;gap:6px;flex-wrap:wrap;font-size:10px;font-weight:700;align-items:center;color:#6b7280;padding:8px 16px;border-top:1px solid #f3f4f6}
+.tier-legend span{padding:2px 8px;border-radius:4px}
+
+/* Trailer dwell row */
+.dwell-row{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+.dwell-chip{flex:1;min-width:80px;background:#f9fafb;border:1px solid #e5e7eb;border-radius:8px;padding:8px 10px;text-align:center}
+.dwell-chip-val{font-size:15px;font-weight:900;color:#374151}
+.dwell-chip-lbl{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:#9ca3af;margin-top:1px}
+
+/* Upload modal */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:900;display:none;align-items:center;justify-content:center}
+.modal-bg.open{display:flex}
+.modal-box{background:#fff;border-radius:16px;padding:28px;width:520px;max-width:95vw;box-shadow:0 12px 48px rgba(0,0,0,.2)}
+.modal-title{font-size:16px;font-weight:800;color:#111;margin-bottom:4px}
+.modal-sub{font-size:12px;color:#6b7280;margin-bottom:18px;line-height:1.6}
+.drop-zone{border:2px dashed #d1d5db;border-radius:12px;padding:24px 20px;text-align:center;cursor:pointer;transition:all .15s;margin-bottom:10px}
+.drop-zone:hover,.drop-zone.drag-over{border-color:#2563eb;background:#eff6ff}
+.file-list{margin:8px 0;max-height:200px;overflow-y:auto}
+.file-item{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid #f3f4f6;font-size:12px}
+.file-item:last-child{border-bottom:none}
+.btn-row{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
+.btn-cancel{background:#f3f4f6;color:#374151;border:none;padding:8px 18px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer}
+
+/* Drill modal */
+.detail-modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:950;display:none;align-items:center;justify-content:center}
+.detail-modal-bg.open{display:flex}
+.detail-box{background:#fff;border-radius:16px;padding:28px;width:min(96vw,1100px);max-height:88vh;overflow-y:auto;box-shadow:0 12px 48px rgba(0,0,0,.2)}
+.detail-close{float:right;background:none;border:none;font-size:22px;cursor:pointer;color:#9ca3af;line-height:1}
+.detail-title{font-size:17px;font-weight:900;color:#111;margin-bottom:2px}
+.detail-sub{font-size:11px;color:#9ca3af;margin-bottom:18px}
+.metric-tbl{width:100%;border-collapse:collapse;font-size:11px;margin-top:16px}
+.metric-tbl th{text-align:right;font-size:10px;font-weight:700;color:#9ca3af;text-transform:uppercase;padding:5px 8px;border-bottom:2px solid #f3f4f6}
+.metric-tbl th:first-child{text-align:left}
+.metric-tbl td{padding:5px 8px;border-bottom:1px solid #f9fafb;text-align:right;white-space:nowrap}
+.metric-tbl td:first-child{text-align:left;font-weight:600;color:#374151}
+.metric-tbl tbody tr:hover td{background:#f8faff}
+
+@media(max-width:1100px){.kpi-row{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:1fr}}
+@media(max-width:700px){.kpi-row{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <span class="t-logo">DED220</span>
+  <span class="t-name">Dedicated LLC — Trend Review</span>
+  <span class="t-tag" id="rangeBadge" style="display:none">—</span>
+  <div class="t-gap"></div>
+  <button class="t-btn" id="snapBtn" onclick="exportSnapshot()" style="display:none;background:#16a34a">💾 Save Snapshot</button>
+  <button class="t-btn" onclick="openUpload()" id="loadBtn">📂 Load Week JSONs</button>
+  <button onclick="openHelp()" title="How to read this report" style="background:none;border:1.5px solid #d1d5db;border-radius:50%;width:28px;height:28px;font-size:13px;font-weight:800;color:#6b7280;cursor:pointer;line-height:1;padding:0">?</button>
+  <span class="t-status" id="statusPill">No data loaded</span>
+</div>
+
+<!-- Help modal -->
+<div class="modal-bg" id="helpModal" onclick="if(event.target===this)closeHelp()">
+  <div class="modal-box" style="width:580px">
+    <div class="modal-title">How to Read This Report</div>
+    <div style="margin-top:14px;display:flex;flex-direction:column;gap:14px;font-size:12px;color:#374151;line-height:1.7">
+      <div><strong style="color:#1d4ed8">YTD Totals (weighted)</strong><br>
+        Six KPI cards summarizing all loaded weeks. Rates (cross-dock %, wrong scan rate) are computed from raw totals — high-volume weeks carry more weight automatically. Transit and floor dwell are weighted by piece volume, not a simple average of weekly averages.</div>
+      <div><strong style="color:#16a34a">Freight Flow — Week by Week</strong><br>
+        Cross-Dock (green) = pieces that went directly from an inbound trailer to an outbound door, never touching the floor. Floor Touch (amber) = pieces unloaded to the dock floor and picked up later. More cross-dock = faster throughput and lower labor cost.</div>
+      <div><strong style="color:#0891b2">Trailer Activity — Week by Week</strong><br>
+        Bars show how many IB and OB trailers were placed in doors each week. The dwell chips below show how long trailers sat on average before being moved to the yard. High OB dwell can indicate outbound scheduling gaps.</div>
+      <div><strong style="color:#374151">Worker Index Score Table</strong><br>
+        Each cell is a worker's composite index score for that week — <strong>higher is better</strong>. Color reflects their quintile tier among all production workers that week: <span style="background:#dbeafe;color:#1e40af;padding:1px 6px;border-radius:3px;font-weight:700">Blue = Top 20%</span> → <span style="background:#fee2e2;color:#dc2626;padding:1px 6px;border-radius:3px;font-weight:700">Red = Bottom 20%</span>.<br>
+        <strong>Click any name</strong> to see a full metric breakdown over time. <strong>* = fewer than 3 days</strong> worked that week (low confidence). Table is sorted worst-to-best by the most recent week.</div>
+      <div><strong style="color:#374151">How the Index is Calculated</strong><br>
+        Five metrics are each scored 1–5 (quintile tier within the week's workforce), then multiplied by their weight and summed. Score range is 1.00–5.00.
+        <table style="margin-top:6px;width:100%;font-size:11px;border-collapse:collapse">
+          <thead><tr style="background:#f9fafb"><th style="text-align:left;padding:4px 8px;border-bottom:1px solid #e5e7eb">Metric</th><th style="text-align:center;padding:4px 8px;border-bottom:1px solid #e5e7eb">Weight</th><th style="text-align:left;padding:4px 8px;border-bottom:1px solid #e5e7eb">Better when…</th></tr></thead>
+          <tbody>
+            <tr><td style="padding:3px 8px">Scans / Hour</td><td style="text-align:center;padding:3px 8px">25%</td><td style="padding:3px 8px;color:#16a34a">Higher</td></tr>
+            <tr style="background:#f9fafb"><td style="padding:3px 8px">Wrong Scan %</td><td style="text-align:center;padding:3px 8px">20%</td><td style="padding:3px 8px;color:#dc2626">Lower</td></tr>
+            <tr><td style="padding:3px 8px">Batch Flags</td><td style="text-align:center;padding:3px 8px">20%</td><td style="padding:3px 8px;color:#dc2626">Lower</td></tr>
+            <tr style="background:#f9fafb"><td style="padding:3px 8px">Avg Transit Time</td><td style="text-align:center;padding:3px 8px">15%</td><td style="padding:3px 8px;color:#dc2626">Lower</td></tr>
+            <tr><td style="padding:3px 8px">Unpaired IS %</td><td style="text-align:center;padding:3px 8px">20%</td><td style="padding:3px 8px;color:#dc2626">Lower</td></tr>
+          </tbody>
+        </table>
+        Weights can be adjusted in the Weekly Dock Review — changes are reflected in the exported JSON for that week.
+      </div>
+      <div><strong style="color:#374151">vs Prior column</strong><br>
+        Compares the most recent week's score to the week before. ↑ = improving, ↓ = declining. NEW = first appearance. · = no recent data to compare.</div>
+      <div><strong style="color:#374151">Worker Drill-Down</strong><br>
+        Click any worker's name to open their individual trend. The line chart shows their index score week by week — X-axis matches the columns in the main table so you can read across both at once. Gaps in the line mean the worker was absent or had too few scans that week. The metric table below the chart breaks down all five index components for every week.</div>
+    </div>
+    <div class="btn-row" style="justify-content:space-between;align-items:center">
+      <label style="display:flex;align-items:center;gap:6px;font-size:11px;color:#6b7280;cursor:pointer">
+        <input type="checkbox" id="helpDontShow"> Don't show this again
+      </label>
+      <button class="btn-cancel" onclick="closeHelp()">Got it</button>
+    </div>
+  </div>
+</div>
+
+<div class="page" id="page">
+  <div class="empty" id="emptyState">
+    <div class="empty-icon">📈</div>
+    <div class="empty-title">Weekly Trend Review</div>
+    <div class="empty-sub">Load your weekly JSON exports from the Dock Review to see operation trends and worker performance over time.</div>
+    <div class="drop-zone-big" id="bigDrop" onclick="document.getElementById('fileInput').click()">
+      <div style="font-size:34px;margin-bottom:8px">📂</div>
+      <div style="font-size:14px;font-weight:700;color:#374151;margin-bottom:3px">Click to select Week JSON files</div>
+      <div style="font-size:11px;color:#9ca3af">DED220_Week##_YYYY.json · drop multiple files at once</div>
+    </div>
+    <input type="file" id="fileInput" multiple accept=".json" style="display:none" onchange="handleFiles(this.files)">
+  </div>
+  <div id="dashboard" style="display:none;flex-direction:column;gap:14px"></div>
+</div>
+
+<!-- Upload modal -->
+<div class="modal-bg" id="uploadModal">
+  <div class="modal-box">
+    <div class="modal-title">Load Week JSON Files</div>
+    <div class="modal-sub">Select <strong>DED220_Week##_YYYY.json</strong> exports. New files are merged with any already loaded — duplicates skipped automatically.</div>
+    <div class="drop-zone" id="dropZone" onclick="document.getElementById('fileInput2').click()">
+      <div style="font-size:30px;margin-bottom:6px">📁</div>
+      <div style="font-size:13px;font-weight:700;color:#374151;margin-bottom:2px">Click or drag JSON files here</div>
+    </div>
+    <input type="file" id="fileInput2" multiple accept=".json" style="display:none" onchange="handleFiles(this.files)">
+    <div class="file-list" id="fileListModal"></div>
+    <div class="btn-row"><button class="btn-cancel" onclick="closeUpload()">Close</button></div>
+  </div>
+</div>
+
+<!-- Drill-down modal -->
+<div class="detail-modal-bg" id="drillModal">
+  <div class="detail-box">
+    <button class="detail-close" onclick="closeDrill()">✕</button>
+    <div class="detail-title" id="drillName"></div>
+    <div class="detail-sub" id="drillSub"></div>
+    <!-- chart + table share one scroll container so they move together -->
+    <div id="drillScroll" style="overflow-x:auto;overflow-y:visible;margin-top:12px">
+      <div style="display:flex;flex-direction:column;min-width:max-content">
+        <div id="drillChartWrap" style="height:220px"><canvas id="drillChart"></canvas></div>
+        <div id="drillMetrics" style="margin-top:4px"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════
+const S = {
+  weeks:      [],
+  matrix:     null,
+  allWorkers: [],
+  loadedKeys: new Set(),
+  charts:     {},
+  drillChart: null,
+};
+const LOW_DAYS = 3;
+
+// ═══════════════════════════════════════════
+//  HELPERS
+// ═══════════════════════════════════════════
+const weekKey   = w => `${w.year}-W${String(w.weekNumber).padStart(2,'0')}`;
+const fmtN      = v => v != null ? Math.round(v).toLocaleString() : '—';
+const fmtPct    = v => v != null ? v.toFixed(1)+'%' : '—';
+const fmtMn     = v => v != null ? v.toFixed(1)+'m' : '—';
+const fmtHr     = v => v != null ? v.toFixed(1)+'h' : '—';
+const fmtScore  = v => v != null ? v.toFixed(2) : '—';
+const wavg      = (vals, wts) => { // weighted average
+  let sv=0, sw=0;
+  vals.forEach((v,i)=>{ if(v!=null&&wts[i]!=null){sv+=v*wts[i];sw+=wts[i];} });
+  return sw>0 ? sv/sw : null;
+};
+
+function weekLabel(w, short=false) {
+  const mn = w.weekStart ? new Date(w.weekStart+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'}) : '';
+  return short ? `Wk ${w.weekNumber}` : `Wk ${w.weekNumber}${mn?' · '+mn:''}`;
+}
+function weekLabelFull(w) {
+  const s = w.weekStart ? new Date(w.weekStart+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'}) : '';
+  const e = w.weekEnd   ? new Date(w.weekEnd  +'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'}) : '';
+  return `Wk ${w.weekNumber}${s&&e?' ('+s+'–'+e+')':''}`;
+}
+
+// ═══════════════════════════════════════════
+//  FILE LOADING
+// ═══════════════════════════════════════════
+function openUpload()  { document.getElementById('uploadModal').classList.add('open'); renderFileListModal(); }
+function closeUpload() { document.getElementById('uploadModal').classList.remove('open'); }
+
+[document.getElementById('dropZone'),document.getElementById('bigDrop')].forEach(dz=>{
+  dz.addEventListener('dragover',  e=>{e.preventDefault();dz.classList.add('drag-over');});
+  dz.addEventListener('dragleave', ()=>dz.classList.remove('drag-over'));
+  dz.addEventListener('drop', e=>{e.preventDefault();dz.classList.remove('drag-over');handleFiles(e.dataTransfer.files);});
+});
+
+async function handleFiles(files) {
+  let added=0;
+  for(const f of files){
+    try{
+      const data=JSON.parse(await readFile(f));
+      if(!data.weekNumber||!data.year||!Array.isArray(data.workers)) continue;
+      const key=weekKey(data);
+      if(S.loadedKeys.has(key)) continue;
+      S.loadedKeys.add(key); S.weeks.push(data); added++;
+    }catch(e){ console.warn('[TREND] Failed:',f.name,e); }
+  }
+  if(added>0){ buildMatrix(); renderDashboard(); }
+  renderFileListModal();
+}
+const readFile = f => new Promise(r=>{ const fr=new FileReader(); fr.onload=e=>r(e.target.result); fr.readAsText(f,'utf-8'); });
+
+function renderFileListModal(){
+  const sorted=[...S.weeks].sort((a,b)=>weekKey(a).localeCompare(weekKey(b)));
+  document.getElementById('fileListModal').innerHTML=sorted.length===0
+    ? '<div style="font-size:11px;color:#9ca3af;padding:8px 0">No weeks loaded yet.</div>'
+    : sorted.map(w=>`
+      <div class="file-item">
+        <span>📊</span>
+        <span style="flex:1;font-weight:600;color:#374151">${weekLabelFull(w)}</span>
+        <span style="color:#9ca3af;font-size:11px">${w.workers.length} workers</span>
+        <button onclick="removeWeek('${weekKey(w)}')" style="margin-left:8px;background:none;border:none;color:#9ca3af;cursor:pointer;font-size:14px;padding:0 2px">✕</button>
+      </div>`).join('');
+}
+
+function removeWeek(key){
+  S.loadedKeys.delete(key);
+  S.weeks=S.weeks.filter(w=>weekKey(w)!==key);
+  if(S.weeks.length>0){buildMatrix();renderDashboard();}
+  else{
+    S.matrix=null;S.allWorkers=[];
+    document.getElementById('emptyState').style.display='';
+    document.getElementById('dashboard').style.display='none';
+    document.getElementById('statusPill').textContent='No data loaded';
+    document.getElementById('rangeBadge').style.display='none';
+    Object.values(S.charts).forEach(c=>{try{c.destroy();}catch(e){}});
+    S.charts={};
+  }
+  renderFileListModal();
+}
+
+// ═══════════════════════════════════════════
+//  BUILD MATRIX
+// ═══════════════════════════════════════════
+function buildMatrix(){
+  S.weeks.sort((a,b)=>weekKey(a).localeCompare(weekKey(b)));
+  const matrix=new Map();
+  for(const week of S.weeks)
+    for(const w of week.workers){
+      if(!matrix.has(w.name)) matrix.set(w.name,new Map());
+      matrix.get(w.name).set(weekKey(week),{...w,_week:week});
+    }
+  S.matrix=matrix;
+  const lastKey=weekKey(S.weeks[S.weeks.length-1]);
+
+  // Separate managers from production workers
+  // A worker is a manager if ANY week tags them isManager=true
+  // A worker is excluded entirely if they never have an index score in any week
+  const isMgr=name=>[...matrix.get(name).values()].some(d=>d.isManager===true);
+  const hasScore=name=>[...matrix.get(name).values()].some(d=>d.indexScore!=null);
+
+  const production=[...matrix.keys()].filter(n=>!isMgr(n)&&hasScore(n));
+  const mgrs=[...matrix.keys()].filter(n=>isMgr(n));
+
+  production.sort((a,b)=>{
+    const sa=matrix.get(a).get(lastKey)?.indexScore??99;
+    const sb=matrix.get(b).get(lastKey)?.indexScore??99;
+    return sa-sb;
+  });
+  mgrs.sort();
+
+  S.allWorkers=production;
+  S.allManagers=mgrs;
+}
+
+// ═══════════════════════════════════════════
+//  RENDER DASHBOARD
+// ═══════════════════════════════════════════
+function renderDashboard(){
+  document.getElementById('emptyState').style.display='none';
+  const dash=document.getElementById('dashboard');
+  dash.style.display='flex';
+
+  const first=S.weeks[0], last=S.weeks[S.weeks.length-1];
+  const rangeLabel=S.weeks.length===1
+    ? `Week ${first.weekNumber} · ${first.year}`
+    : `Wk ${first.weekNumber}–${last.weekNumber} · ${first.year}`;
+  document.getElementById('rangeBadge').textContent=rangeLabel;
+  document.getElementById('rangeBadge').style.display='';
+  document.getElementById('statusPill').textContent=
+    `${S.weeks.length} week${S.weeks.length!==1?'s':''} · ${S.allWorkers.length} workers`;
+  document.getElementById('snapBtn').style.display='';
+
+  dash.innerHTML=buildKPIs()+
+    '<div class="g2">'+buildFreightFlowCard()+buildTrailerCard()+'</div>'+
+    buildRosterTable();
+
+  requestAnimationFrame(()=>{
+    Object.values(S.charts).forEach(c=>{try{c.destroy();}catch(e){}});
+    S.charts={};
+    initFreightChart();
+    initTrailerChart();
+  });
+}
+
+// ═══════════════════════════════════════════
+//  YTD KPI CARDS (weighted)
+// ═══════════════════════════════════════════
+function buildKPIs(){
+  const weeks=S.weeks.filter(w=>w.totals);
+  if(!weeks.length) return '';
+
+  const totUnload  = weeks.reduce((s,w)=>s+(w.totals.totalUnloaded||0),0);
+  const totPieces  = totUnload; // use totalUnloaded as the canonical piece count
+  const totXdock   = weeks.reduce((s,w)=>s+(w.totals.crossDockCount||0),0);
+  const xdockRate  = totUnload>0 ? (totXdock/totUnload*100) : null;
+
+  const avgTransit = wavg(
+    weeks.map(w=>w.totals.avgTransitMins),
+    weeks.map(w=>w.totals.totalUnloaded||0)
+  );
+  const totFloor   = weeks.reduce((s,w)=>s+(w.totals.floorTouchCount||0),0);
+  const avgFloor   = wavg(
+    weeks.map(w=>w.totals.avgFloorDwellHrs),
+    weeks.map(w=>w.totals.floorTouchCount||0)
+  );
+  const totWrong   = weeks.reduce((s,w)=>s+(w.totals.wrongScanCount||0),0);
+  const wrongRate  = totPieces>0 ? (totWrong/totPieces*100) : null;
+
+  const totIB      = weeks.reduce((s,w)=>s+(w.totals.ibTrailerVisits||0),0);
+  const totOB      = weeks.reduce((s,w)=>s+(w.totals.obTrailerVisits||0),0);
+
+  const nw=S.weeks.length;
+  return `
+  <div>
+    <div class="sec-hdr">${nw} Week${nw!==1?'s':''} — YTD Totals (weighted)</div>
+    <div class="kpi-row">
+      <div class="kpi blue">
+        <div class="kpi-val">${fmtN(totPieces)}</div>
+        <div class="kpi-lbl">Pieces Processed</div>
+        <div class="kpi-sub">${fmtN(totXdock)} cross-dock · ${fmtN(totFloor)} floored</div>
+      </div>
+      <div class="kpi green">
+        <div class="kpi-val">${xdockRate!=null?xdockRate.toFixed(1)+'%':'—'}</div>
+        <div class="kpi-lbl">Cross-Dock Rate</div>
+        <div class="kpi-sub">${fmtN(totXdock)} trailer-to-trailer · ${fmtN(totFloor)} floored</div>
+      </div>
+      <div class="kpi sky">
+        <div class="kpi-val">${avgTransit!=null?avgTransit.toFixed(1)+'m':'—'}</div>
+        <div class="kpi-lbl">Avg Transit Time</div>
+        <div class="kpi-sub">weighted by piece volume</div>
+      </div>
+      <div class="kpi amber">
+        <div class="kpi-val">${avgFloor!=null?avgFloor.toFixed(1)+'h':'—'}</div>
+        <div class="kpi-lbl">Avg Floor Dwell</div>
+        <div class="kpi-sub">weighted by floor-touch pieces</div>
+      </div>
+      <div class="kpi red">
+        <div class="kpi-val">${wrongRate!=null?wrongRate.toFixed(2)+'%':'—'}</div>
+        <div class="kpi-lbl">Wrong Scan Rate</div>
+        <div class="kpi-sub">${fmtN(totWrong)} wrong scans total</div>
+      </div>
+      <div class="kpi gray">
+        <div class="kpi-val">${fmtN(totIB+totOB)}</div>
+        <div class="kpi-lbl">Trailer Visits</div>
+        <div class="kpi-sub">${fmtN(totIB)} inbound · ${fmtN(totOB)} outbound</div>
+      </div>
+    </div>
+  </div>`;
+}
+
+// ═══════════════════════════════════════════
+//  FREIGHT FLOW CARD (2-line chart)
+// ═══════════════════════════════════════════
+function buildFreightFlowCard(){
+  return `
+  <div class="card">
+    <div class="sec-hdr">Freight Flow — Week by Week</div>
+    <div style="height:260px"><canvas id="freightChart"></canvas></div>
+    <div style="display:flex;gap:16px;margin-top:10px;flex-wrap:wrap;font-size:11px;color:#6b7280">
+      <span style="display:flex;align-items:center;gap:5px"><span style="width:20px;height:3px;background:#16a34a;display:inline-block;border-radius:2px"></span>Cross-Dock (1-touch)</span>
+      <span style="display:flex;align-items:center;gap:5px"><span style="width:20px;height:3px;background:#d97706;display:inline-block;border-radius:2px"></span>Floor Touch (2-touch)</span>
+    </div>
+  </div>`;
+}
+
+function initFreightChart(){
+  const ctx=document.getElementById('freightChart');
+  if(!ctx) return;
+  const weeks=S.weeks.filter(w=>w.totals);
+  const labels=weeks.map(w=>weekLabel(w,true));
+  S.charts.freight=new Chart(ctx.getContext('2d'),{
+    type:'line',
+    data:{labels,datasets:[
+      {label:'Cross-Dock (1-touch)',data:weeks.map(w=>w.totals.crossDockCount??null),
+        borderColor:'#16a34a',backgroundColor:'rgba(22,163,74,.08)',pointBackgroundColor:'#16a34a',
+        pointRadius:5,tension:.25,spanGaps:false},
+      {label:'Floor Touch (2-touch)',data:weeks.map(w=>w.totals.floorTouchCount??null),
+        borderColor:'#d97706',backgroundColor:'rgba(217,119,6,.08)',pointBackgroundColor:'#d97706',
+        pointRadius:5,tension:.25,spanGaps:false},
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{mode:'index',intersect:false}},
+      scales:{
+        x:{grid:{display:false},ticks:{font:{size:10}}},
+        y:{grid:{color:'#f3f4f6'},ticks:{font:{size:10}},
+          title:{display:true,text:'Pieces',font:{size:10},color:'#9ca3af'}}
+      }
+    }
+  });
+}
+
+// ═══════════════════════════════════════════
+//  TRAILER ACTIVITY CARD
+// ═══════════════════════════════════════════
+function buildTrailerCard(){
+  const weeks=S.weeks.filter(w=>w.totals);
+  const dwellChips=weeks.map(w=>{
+    const ibD=w.totals.ibAvgDwellHrs, obD=w.totals.obAvgDwellHrs;
+    return `
+    <div class="dwell-chip">
+      <div style="font-size:9px;font-weight:800;color:#6b7280;margin-bottom:4px">${weekLabel(w,true)}</div>
+      ${ibD!=null?`<div style="font-size:11px;color:#2563eb;font-weight:700">IB ${ibD.toFixed(1)}h</div>`:''}
+      ${obD!=null?`<div style="font-size:11px;color:#16a34a;font-weight:700">OB ${obD.toFixed(1)}h</div>`:''}
+      ${ibD==null&&obD==null?'<div style="font-size:10px;color:#d1d5db">no dwell data</div>':''}
+    </div>`;
+  }).join('');
+
+  return `
+  <div class="card">
+    <div class="sec-hdr">Trailer Activity — Week by Week</div>
+    <div style="height:220px"><canvas id="trailerChart"></canvas></div>
+    <div style="margin-top:10px">
+      <div style="font-size:10px;font-weight:700;color:#9ca3af;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px">Avg Door Dwell by Week</div>
+      <div class="dwell-row">${dwellChips}</div>
+    </div>
+  </div>`;
+}
+
+function initTrailerChart(){
+  const ctx=document.getElementById('trailerChart');
+  if(!ctx) return;
+  const weeks=S.weeks.filter(w=>w.totals);
+  const labels=weeks.map(w=>weekLabel(w,true));
+  S.charts.trailer=new Chart(ctx.getContext('2d'),{
+    type:'bar',
+    data:{labels,datasets:[
+      {label:'IB Trailers',data:weeks.map(w=>w.totals.ibTrailerVisits??0),
+        backgroundColor:'rgba(37,99,235,.75)',borderRadius:4},
+      {label:'OB Trailers',data:weeks.map(w=>w.totals.obTrailerVisits??0),
+        backgroundColor:'rgba(22,163,74,.75)',borderRadius:4},
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{position:'bottom',labels:{boxWidth:10,font:{size:10}}},
+        tooltip:{mode:'index',intersect:false}},
+      scales:{
+        x:{grid:{display:false},ticks:{font:{size:10}}},
+        y:{grid:{color:'#f3f4f6'},ticks:{font:{size:10},precision:0},
+          title:{display:true,text:'Trailer Visits',font:{size:10},color:'#9ca3af'}}
+      }
+    }
+  });
+}
+
+// ═══════════════════════════════════════════
+//  WORKER ROSTER TABLE + POP-OUT
+// ═══════════════════════════════════════════
+function buildRosterTable(){
+  const weeks=S.weeks;
+  const lastKey=weekKey(weeks[weeks.length-1]);
+  const prevKey=weeks.length>=2?weekKey(weeks[weeks.length-2]):null;
+
+  const weekCols=weeks.map(w=>`
+    <th title="${weekLabelFull(w)}">${weekLabel(w,true)}<br>
+      <span style="font-weight:400;font-size:9px;color:#bbb">${w.weekStart?new Date(w.weekStart+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'}):''}</span>
+    </th>`).join('');
+
+  const rows=S.allWorkers.map(name=>{
+    const wm=S.matrix.get(name);
+    const cells=weeks.map(w=>{
+      const key=weekKey(w), d=wm.get(key);
+      if(!d||d.indexScore==null) return `<td class="cell-missing tier-na">—</td>`;
+      const low=d.daysWorked<LOW_DAYS;
+      return `<td class="tier-${d.indexTier||'na'}${low?' cell-low':''}" title="${name} · ${weekLabel(w,true)} · ${d.daysWorked} days · Score ${fmtScore(d.indexScore)}${low?' ⚠ low-confidence':''}">${fmtScore(d.indexScore)}${low?'*':''}</td>`;
+    }).join('');
+    let trendHtml='<td class="trend-col trend-flat">·</td>';
+    if(prevKey){
+      const cur=wm.get(lastKey), prv=wm.get(prevKey);
+      if(cur?.indexScore!=null&&prv?.indexScore!=null){
+        const delta=cur.indexScore-prv.indexScore;
+        trendHtml=Math.abs(delta)<0.05
+          ?`<td class="trend-col trend-flat">→</td>`
+          :delta>0
+            ?`<td class="trend-col trend-up" title="+${delta.toFixed(2)} vs prior week">↑ +${delta.toFixed(2)}</td>`
+            :`<td class="trend-col trend-dn" title="${delta.toFixed(2)} vs prior week">↓ ${delta.toFixed(2)}</td>`;
+      } else if(wm.get(lastKey)&&!wm.get(prevKey)){
+        trendHtml=`<td class="trend-col" style="color:#d97706;font-size:10px">NEW</td>`;
+      }
+    }
+    const sn=name.replace(/'/g,"\\'");
+    return `<tr><td class="name-col" onclick="openDrill('${sn}')">${name}</td>${cells}${trendHtml}</tr>`;
+  }).join('');
+
+  return `
+  <div class="roster-wrap">
+    <div class="roster-hdr">
+      <span class="roster-title">Worker Index Score — Week by Week</span>
+      <button onclick="popOutRoster()" title="Open in new window for printing" style="background:none;border:1.5px solid #d1d5db;border-radius:6px;padding:2px 9px;font-size:11px;font-weight:700;color:#6b7280;cursor:pointer">⎋ Pop Out</button>
+      <span style="font-size:11px;color:#9ca3af">${S.allWorkers.length} workers · ${weeks.length} weeks · click name to drill down</span>
+      <span style="font-size:10px;color:#9ca3af;margin-left:auto">* fewer than ${LOW_DAYS} days (low confidence)</span>
+    </div>
+    <div class="roster-scroll">
+      <table class="rtbl">
+        <thead><tr>
+          <th class="name-col">Worker</th>${weekCols}
+          ${prevKey?'<th>vs Prior</th>':''}
+        </tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>
+    <div class="tier-legend">
+      <strong style="color:#6b7280">Index tiers:</strong>
+      <span class="tier-1">1 · Best</span><span class="tier-2">2</span>
+      <span class="tier-3">3 · Mid</span><span class="tier-4">4</span>
+      <span class="tier-5">5 · Worst</span>
+      <span style="color:#d1d5db">·</span>
+      <span style="font-weight:400">Higher score = better · sorted worst-to-best by most recent week</span>
+    </div>
+  </div>`;
+}
+
+// ═══════════════════════════════════════════
+//  ROSTER POP-OUT
+// ═══════════════════════════════════════════
+function popOutRoster(){
+  const weeks=S.weeks;
+  const first=weeks[0], last=weeks[weeks.length-1];
+  const rangeLabel=weeks.length===1
+    ? `Week ${first.weekNumber} · ${first.year}`
+    : `Wk ${first.weekNumber}–${last.weekNumber} · ${first.year}`;
+
+  const win=window.open('','_blank','width=1100,height=700,scrollbars=yes');
+
+  // Build the table HTML inline (simpler than injecting functions)
+  const lastKey=weekKey(last);
+  const prevKey=weeks.length>=2?weekKey(weeks[weeks.length-2]):null;
+  const TIER_BG={1:'#dbeafe',2:'#dcfce7',3:'#fef9c3',4:'#ffedd5',5:'#fee2e2'};
+  const TIER_FG={1:'#1e40af',2:'#15803d',3:'#854d0e',4:'#c2410c',5:'#dc2626'};
+
+  const weekHeaders=weeks.map(w=>`<th style="background:#f9fafb;padding:6px 10px;font-size:10px;color:#6b7280;font-weight:700;border-bottom:1px solid #e5e7eb;white-space:nowrap;text-align:center">${weekLabel(w,true)}<br><span style="font-weight:400;font-size:9px;color:#bbb">${w.weekStart?new Date(w.weekStart+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'}):''}</span></th>`).join('');
+
+  const rows=S.allWorkers.map(name=>{
+    const wm=S.matrix.get(name);
+    const cells=weeks.map(w=>{
+      const key=weekKey(w), d=wm.get(key);
+      if(!d||d.indexScore==null) return `<td style="color:#d1d5db;text-align:center;padding:5px 10px">—</td>`;
+      const bg=TIER_BG[d.indexTier]||'#fff', fg=TIER_FG[d.indexTier]||'#374151';
+      const low=d.daysWorked<LOW_DAYS;
+      return `<td style="background:${bg};color:${fg};font-weight:700;text-align:center;padding:5px 10px;${low?'opacity:.65;font-style:italic':''}">${d.indexScore.toFixed(2)}${low?'*':''}</td>`;
+    }).join('');
+
+    let trend='';
+    if(prevKey){
+      const cur=wm.get(lastKey), prv=wm.get(prevKey);
+      if(cur?.indexScore!=null&&prv?.indexScore!=null){
+        const delta=cur.indexScore-prv.indexScore;
+        const color=Math.abs(delta)<0.05?'#9ca3af':delta>0?'#16a34a':'#dc2626';
+        const label=Math.abs(delta)<0.05?'→':delta>0?`↑ +${delta.toFixed(2)}`:`↓ ${delta.toFixed(2)}`;
+        trend=`<td style="color:${color};font-weight:800;text-align:center;padding:5px 10px">${label}</td>`;
+      } else trend='<td></td>';
+    }
+    return `<tr style="border-bottom:1px solid #f3f4f6"><td style="font-weight:700;color:#374151;padding:5px 10px;position:sticky;left:0;background:#fff">${name}</td>${cells}${trend}</tr>`;
+  }).join('');
+
+  win.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8">
+<title>DED220 Trend Review — ${rangeLabel}</title>
+<style>*{box-sizing:border-box;margin:0;padding:0}body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:12px;padding:20px;background:#fff}
+.hdr{display:flex;align-items:baseline;gap:14px;margin-bottom:16px;padding-bottom:10px;border-bottom:2px solid #e5e7eb}
+.logo{font-size:18px;font-weight:900;color:#1d4ed8}.title{font-size:13px;font-weight:700;color:#374151}.range{font-size:11px;color:#9ca3af}
+.actions{margin-left:auto}.btn{padding:6px 16px;border-radius:7px;border:none;font-size:12px;font-weight:700;cursor:pointer;background:#1d4ed8;color:#fff}
+table{width:100%;border-collapse:collapse}
+th:first-child,td:first-child{text-align:left;min-width:150px}
+.legend{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;font-size:10px;font-weight:700;color:#6b7280;align-items:center}
+.legend span{padding:2px 8px;border-radius:4px}
+@media print{.actions{display:none}body{padding:10px}}
+</style></head><body>
+<div class="hdr">
+  <span class="logo">DED220</span>
+  <span class="title">Worker Index Score Trend</span>
+  <span class="range">${rangeLabel}</span>
+  <div class="actions"><button class="btn" onclick="window.print()">🖨 Print / Save PDF</button></div>
+</div>
+<table>
+  <thead><tr><th style="background:#f9fafb;padding:6px 10px;font-size:10px;color:#6b7280;font-weight:700;border-bottom:1px solid #e5e7eb;text-align:left">Worker</th>${weekHeaders}${prevKey?'<th style="background:#f9fafb;padding:6px 10px;font-size:10px;color:#6b7280;font-weight:700;border-bottom:1px solid #e5e7eb;text-align:center">vs Prior</th>':''}</tr></thead>
+  <tbody>${rows}</tbody>
+</table>
+<div class="legend">
+  <strong>Index tiers:</strong>
+  <span style="background:#dbeafe;color:#1e40af">1 · Best</span>
+  <span style="background:#dcfce7;color:#15803d">2</span>
+  <span style="background:#fef9c3;color:#854d0e">3 · Mid</span>
+  <span style="background:#ffedd5;color:#c2410c">4</span>
+  <span style="background:#fee2e2;color:#dc2626">5 · Worst</span>
+  <span style="font-weight:400">· * = fewer than ${LOW_DAYS} days worked that week</span>
+</div>
+<div style="margin-top:10px;font-size:10px;color:#9ca3af">Generated ${new Date().toLocaleString('en-US',{month:'short',day:'numeric',year:'numeric',hour:'2-digit',minute:'2-digit'})} · Dedicated LLC Weekly Trend Review</div>
+</body></html>`);
+  win.document.close();
+}
+
+// ═══════════════════════════════════════════
+//  WORKER DRILL-DOWN
+// ═══════════════════════════════════════════
+function openDrill(name){
+  const wm=S.matrix.get(name);
+  if(!wm) return;
+  const allWeeks=S.weeks;
+  const weeksWithData=allWeeks.filter(w=>wm.has(weekKey(w)));
+
+  document.getElementById('drillName').textContent=name;
+  document.getElementById('drillSub').textContent=
+    `${weeksWithData.length} of ${allWeeks.length} week${allWeeks.length!==1?'s':''} · click outside to close`;
+
+  const labels=allWeeks.map(w=>weekLabel(w,true));
+  const scores=allWeeks.map(w=>wm.get(weekKey(w))?.indexScore??null);
+  const TIER_COLORS={1:'#2563eb',2:'#16a34a',3:'#ca8a04',4:'#ea580c',5:'#dc2626'};
+  const ptColors=allWeeks.map(w=>{
+    const d=wm.get(weekKey(w)); return d?TIER_COLORS[d.indexTier]||'#6b7280':'#e5e7eb';
+  });
+
+  // Size chart so each week gets the same column width as the metric table
+  const COL_W = 72;  // px per week column — must match metric-tbl td min-width
+  const LBL_W = 100; // px for the left "Metric" label column
+  const chartW = Math.max(600, allWeeks.length * COL_W + LBL_W);
+  const chartWrap = document.getElementById('drillChartWrap');
+  chartWrap.style.width = chartW + 'px';
+  chartWrap.style.height = '220px';
+  const canvas = document.getElementById('drillChart');
+  canvas.style.width  = chartW + 'px';
+  canvas.style.height = '220px';
+
+  if(S.drillChart){S.drillChart.destroy();S.drillChart=null;}
+  const ctx=canvas.getContext('2d');
+  const ptRadius=allWeeks.map(w=>wm.get(weekKey(w))?.indexScore!=null?7:0);
+
+  S.drillChart=new Chart(ctx,{
+    type:'line',
+    data:{labels,datasets:[{
+      label:'Index Score',data:scores,
+      borderColor:'#1d4ed8',backgroundColor:'rgba(29,78,216,.07)',
+      pointBackgroundColor:ptColors,pointBorderColor:ptColors,
+      pointRadius:ptRadius,pointHoverRadius:9,tension:.25,spanGaps:false,
+    }]},
+    options:{responsive:false,maintainAspectRatio:false,
+      animation:false,
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>{
+        const d=wm.get(weekKey(allWeeks[c.dataIndex]));
+        if(!d) return 'No data this week';
+        return [`Score: ${fmtScore(d.indexScore)}`,`Days: ${d.daysWorked}`,d.daysWorked<LOW_DAYS?'⚠ Low confidence':''].filter(Boolean);
+      }}}},
+      layout:{padding:{left:0}},
+      scales:{
+        y:{min:1,max:5,grid:{color:'#f3f4f6'},ticks:{font:{size:10},stepSize:1},
+          title:{display:true,text:'Index Score (higher = better)',font:{size:10},color:'#9ca3af'}},
+        x:{grid:{color:'#f3f4f6'},ticks:{font:{size:10},autoSkip:false,maxRotation:0}}
+      }
+    }
+  });
+
+  const METRICS=[
+    {key:'scansPerHour',  lbl:'Scans/Hr',      fmt:v=>v!=null?Math.round(v):'—'},
+    {key:'wrongRate',     lbl:'Wrong %',        fmt:v=>v!=null?v.toFixed(1)+'%':'—'},
+    {key:'batchFlagCount',lbl:'Batch Flags',    fmt:v=>v!=null?v:'—'},
+    {key:'avgTransit',    lbl:'Avg Transit',    fmt:v=>v!=null?v.toFixed(1)+'m':'—'},
+    {key:'unpairedISPct', lbl:'Unpaired IS %',  fmt:v=>v!=null?v.toFixed(1)+'%':'—'},
+    {key:'daysWorked',    lbl:'Days Worked',    fmt:v=>v!=null?v:'—'},
+    {key:'totalScans',    lbl:'Total Scans',    fmt:v=>v!=null?Math.round(v).toLocaleString():'—'},
+  ];
+  const weekHdrs=allWeeks.map(w=>`<th style="min-width:${COL_W}px">${weekLabel(w,true)}</th>`).join('');
+  const metRows=METRICS.map(m=>{
+    const cells=allWeeks.map(w=>{
+      const d=wm.get(weekKey(w));
+      const low=d&&d.daysWorked<LOW_DAYS;
+      return `<td style="min-width:${COL_W}px${low?';opacity:.65;font-style:italic':''}">${d?m.fmt(d[m.key]):'<span style="color:#e5e7eb">—</span>'}</td>`;
+    }).join('');
+    return `<tr><td style="min-width:${LBL_W}px">${m.lbl}</td>${cells}</tr>`;
+  }).join('');
+
+  document.getElementById('drillMetrics').innerHTML=`
+    <table class="metric-tbl" style="width:${chartW}px">
+      <thead><tr><th style="min-width:${LBL_W}px;text-align:left">Metric</th>${weekHdrs}</tr></thead>
+      <tbody>${metRows}</tbody>
+    </table>`;
+
+  document.getElementById('drillModal').classList.add('open');
+}
+
+function closeDrill(){ document.getElementById('drillModal').classList.remove('open'); }
+document.getElementById('drillModal').addEventListener('click',e=>{
+  if(e.target===document.getElementById('drillModal')) closeDrill();
+});
+
+// ═══════════════════════════════════════════
+//  HELP MODAL
+// ═══════════════════════════════════════════
+const HELP_KEY='ded220_trend_help_seen';
+function openHelp()  { document.getElementById('helpModal').classList.add('open'); }
+function closeHelp() {
+  if(document.getElementById('helpDontShow')?.checked)
+    localStorage.setItem(HELP_KEY,'1');
+  document.getElementById('helpModal').classList.remove('open');
+}
+// Auto-show on first visit (not in snapshot mode)
+if(!window.__DED220_SNAPSHOT && !localStorage.getItem(HELP_KEY)){
+  document.addEventListener('DOMContentLoaded', ()=>openHelp());
+}
+
+// ═══════════════════════════════════════════
+//  EXPORT SNAPSHOT
+// ═══════════════════════════════════════════
+function exportSnapshot(){
+  if(!S.weeks.length){alert('No data loaded yet.');return;}
+  const first=S.weeks[0], last=S.weeks[S.weeks.length-1];
+  const rangeLabel=S.weeks.length===1
+    ?`Week ${first.weekNumber} · ${first.year}`
+    :`Wk ${first.weekNumber}–${last.weekNumber} · ${first.year}`;
+  const genDate=new Date().toLocaleString('en-US',{month:'short',day:'numeric',year:'numeric',hour:'2-digit',minute:'2-digit'});
+
+  let html='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
+
+  // Inject baked-in data and snapshot overrides before </head>
+  const dataScript=`<script>window.__DED220_SNAPSHOT=${JSON.stringify(S.weeks)};<\/script>
+<style>
+#loadBtn{display:none!important}
+#snapBtn{display:none!important}
+#uploadModal{display:none!important}
+#bigDrop{display:none!important}
+.drop-zone-big{display:none!important}
+</style>`;
+  html=html.replace('</head>',dataScript+'\n</head>');
+
+  // Auto-load block at end of body
+  const autoLoad=`<script>
+if(window.__DED220_SNAPSHOT){
+  (function(){
+    window.__DED220_SNAPSHOT.forEach(function(w){
+      var key=w.year+'-W'+String(w.weekNumber).padStart(2,'0');
+      if(!S.loadedKeys.has(key)){S.loadedKeys.add(key);S.weeks.push(w);}
+    });
+    buildMatrix();
+    renderDashboard();
+    // Snapshot indicator in topbar
+    var badge=document.createElement('span');
+    badge.className='t-tag';
+    badge.style.cssText='background:#fef3c7;color:#92400e';
+    badge.textContent='📷 Snapshot · ${genDate}';
+    document.querySelector('.t-gap').before(badge);
+    document.getElementById('emptyState').style.display='none';
+  })();
+}
+<\/script>`;
+  html=html.replace('</body>',autoLoad+'\n</body>');
+
+  const fname=`DED220_TrendReview_${first.year}_Wk${String(first.weekNumber).padStart(2,'0')}-Wk${String(last.weekNumber).padStart(2,'0')}_Snapshot.html`;
+  const blob=new Blob([html],{type:'text/html'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=fname;
+  document.body.appendChild(a);a.click();a.remove();
+  URL.revokeObjectURL(a.href);
+}
+
+// ── SNAPSHOT AUTO-LOAD (runs if this page was itself exported as a snapshot) ──
+if(window.__DED220_SNAPSHOT){
+  window.__DED220_SNAPSHOT.forEach(function(w){
+    var key=weekKey(w);
+    if(!S.loadedKeys.has(key)){S.loadedKeys.add(key);S.weeks.push(w);}
+  });
+  buildMatrix();
+  renderDashboard();
+}
+</script>
+</body>
+</html>
